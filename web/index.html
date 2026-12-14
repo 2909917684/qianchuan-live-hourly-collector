@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直播数据采集助手 · 工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e4572e'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23fff8f2' font-family='serif'%3E播%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">播</div>
+      <div class="brand-text">
+        <strong>直播数据</strong>
+        <span>采集工作台</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+        <span>看板</span><em>01</em>
+      </button>
+      <button class="nav-item" data-page="watch">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.5 8.5a9 9 0 0 0 0 7M18.5 8.5a9 9 0 0 1 0 7"/></svg>
+        <span>直播值守</span><em>02</em>
+      </button>
+      <button class="nav-item" data-page="data">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>数据</span><em>03</em>
+      </button>
+      <button class="nav-item" data-page="schedule">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span>排班</span><em>04</em>
+      </button>
+      <button class="nav-item" data-page="feishu">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 10h16M9 5v14"/><circle cx="16" cy="15" r="2"/></svg>
+        <span>飞书报表</span><em>05</em>
+      </button>
+      <button class="nav-item" data-page="talent">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="9" r="4"/><path d="M3 21a7 7 0 0 1 14 0M18 8v8M22 12h-8"/></svg>
+        <span>达人数据</span><em>06</em>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="17" r="2"/></svg>
+        <span>设置</span><em>07</em>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="pulse"><i></i><span>本地服务在线</span></div>
+      <div class="side-version">v2026.12.02 · 本地版</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="page-title">
+        <span class="eyebrow" id="pageEyebrow">OVERVIEW</span>
+        <h1 id="pageTitle">看板</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="refreshBtn" title="刷新">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+        </button>
+        <div class="live-chip"><i></i><span>本地</span></div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============ 看板 ============ -->
+      <section class="page active" data-page="dashboard">
+        <div class="dash-head">
+          <div>
+            <h2 class="dash-title">运营概览</h2>
+            <p class="dash-sub" id="dashSub">排班 × 采集记录</p>
+          </div>
+          <button class="btn ghost small" id="dashRefresh">刷新</button>
+        </div>
+
+        <div class="dash-filters" id="dashFilters">
+          <select class="field" id="dfRoom"><option value="">全部直播间</option></select>
+          <select class="field" id="dfAnchor"><option value="">全部主播</option></select>
+          <input class="field" id="dfStart" type="date">
+          <span class="df-sep">→</span>
+          <input class="field" id="dfEnd" type="date">
+          <button class="btn primary small" id="dfApply">搜索</button>
+          <button class="btn ghost small" id="dfReset">重置</button>
+        </div>
+
+        <div class="kpi-row" id="dashKpis"></div>
+
+        <div class="hl-row" id="dashHl"></div>
+
+        <div class="dash-main">
+          <section class="panel">
+            <div class="panel-head">
+              <div><h2>成交走势</h2><p id="trendSub">柱 = 成交金额 · 线 = 退款率</p></div>
+            </div>
+            <div class="chart-wrap" id="dashTrend"></div>
+          </section>
+          <aside class="panel">
+            <div class="panel-head">
+              <div><h2>主播排行</h2><p id="rankSub">按成交金额</p></div>
+            </div>
+            <div class="rank-list" id="dashRank"></div>
+          </aside>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>分时数据表</h2><p>排班时段 × 实际采集 · 完成率 = 成交 ÷ 目标 · 消耗/优惠券/补贴为时段内累计</p></div>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="data-table dash-sheet" id="dashTable">
+              <thead><tr></tr></thead>
+              <tbody id="dashRows"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="dashEmpty" hidden>
+            <span>今天还没有分时数据</span>
+            <p>去「排班 → 排班生成」导入 Excel 每日排班表并生成；今天有排班后这里自动按时段对照采集数据。</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============ 直播值守 ============ -->
+      <section class="page" data-page="watch">
+        <div class="watch-banner" id="watchBanner">
+          <div class="watch-state">
+            <span class="dot" id="watchDot"></span>
+            <div>
+              <strong id="watchTitle">值守未启动</strong>
+              <p id="watchSub">按飞书表每间自己的时段起点排 15 分钟一轮；每间每小时第一轮截千川/罗盘+素材，数值以截图为准。</p>
+            </div>
+          </div>
+          <div class="watch-actions">
+            <button class="btn ghost" id="watchLoginCompass">罗盘扫码登录</button>
+            <button class="btn ghost" id="watchUnblock" hidden>我已登录，解除封盘</button>
+            <button class="btn ghost" id="watchLoginFangzhou">方舟扫码登录</button>
+            <button class="btn ghost" id="watchRooms">刷新在播场次</button>
+            <button class="btn primary" id="watchStart">开始值守</button>
+            <button class="btn danger" id="watchStop" disabled>停止</button>
+          </div>
+          <p id="watchBlock" hidden
+             style="margin:8px 0 0;font-size:12px;color:#c2410c;"></p>
+          <p id="watchHealth" hidden
+             style="margin:8px 0 0;font-size:12px;"></p>
+        </div>
+
+        <div class="two-col">
+          <div class="col-stack">
+            <section class="panel">
+              <div class="panel-head">
+                <div><h2>采集组</h2><p>组里勾了哪几间，值守就采哪几间。</p></div>
+                <div class="head-tools">
+                  <button class="btn ghost small" id="watchCollectNow">立即采一轮</button>
+                </div>
+              </div>
+              <div class="group-list" id="watchGroups"></div>
+            </section>
+
+            <section class="panel" id="watchLastPanel">
+              <div class="panel-head">
+                <div>
+                  <h2>最近一轮 · 一键复制</h2>
+                  <p>每间直播间单独一组：复制文本、5分钟流速、大屏，各复制各的；「手动采集」只更新这一间的数值和 5 分钟流速，不落库、不回填飞书、不影响到点轮。</p>
+                </div>
+              </div>
+              <div id="watchCopyList"></div>
+            </section>
+          </div>
+
+          <section class="panel console-panel">
+            <div class="panel-head">
+              <div><h2>值守日志</h2><p>按表里每间自己的时间错峰跑；整点轮（每段第一轮）截图取数，API 只对账。</p></div>
+            </div>
+            <div class="watch-log" id="watchLog" aria-live="polite">
+              <div class="log-empty">还没有日志。先扫码登录，再开始值守。</div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============ 数据 ============ -->
+      <section class="page" data-page="data">
+        <div class="stat-row">
+          <article class="stat"><span>记录条数</span><strong id="dataCount">0</strong><p>全部直播间记录</p></article>
+          <article class="stat"><span>今日记录</span><strong id="dataToday">0</strong><p>按采集日期统计</p></article>
+          <article class="stat"><span>最新总消耗</span><strong id="dataLatest">—</strong><p>最近一轮</p></article>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>采集记录</h2><p>双击表格可编辑；复制走浏览器选区。</p></div>
+            <div class="head-tools">
+              <input class="field search" id="dataSearch" placeholder="搜日期 / 消耗 / GMV">
+              <button class="btn ghost small" id="dataCleanup">清除历史（保留3天）</button>
+              <button class="btn ghost small" id="dataReload">刷新</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="dataTable">
+              <thead><tr>
+                <th>采集时间</th><th>直播间</th><th>总消耗</th><th>优惠券</th><th>补贴</th>
+                <th>GMV</th><th>退货率</th><th>截图</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============ 排班 ============ -->
+      <section class="page" data-page="schedule">
+        <div class="tabs" id="scheduleTabs">
+          <button class="tab active" data-tab="make">排班生成</button>
+          <button class="tab" data-tab="today">今日表格</button>
+          <button class="tab" data-tab="result">生成结果</button>
+        </div>
+
+        <section class="panel tab-page active" data-tab="make">
+          <div class="panel-head">
+            <div><h2>从每日排班表生成时段明细</h2><p>导入排班 Excel（或直接粘贴），按一小时一段展开生成；生成后看板自动对照采集数据。</p></div>
+            <button class="btn ghost small" id="fillFeishu">填入共用分时数据表</button>
+          </div>
+
+          <div class="subhead" style="margin-top:0">
+            <span>每日排班表</span>
+            <div class="seg" id="schedMode">
+              <button class="seg-btn active" data-mode="grid">在线导入</button>
+              <button class="seg-btn" data-mode="link">飞书链接</button>
+            </div>
+          </div>
+
+          <div data-mode-panel="link" hidden>
+            <label class="field-label">
+              <span>每日排班表链接 / 本地文件</span>
+              <input class="field" id="schedSource" placeholder="本地文件路径 / 飞书链接">
+              <em>需要表头：日期、直播间、主播、开播时间、时长小时</em>
+            </label>
+          </div>
+
+          <div data-mode-panel="grid">
+            <div class="sched-tools">
+              <div class="room-switch" id="schedRoomSwitch"></div>
+              <div class="head-tools">
+                <div class="import-menu" id="schedImportMenu">
+                  <button class="btn primary small" id="schedImportBtn">导入排班 ▾</button>
+                  <div class="import-drop" hidden>
+                    <button class="drop-item" data-import="file">导入 Excel / CSV…</button>
+                    <button class="drop-item" data-import="paste">从剪贴板粘贴</button>
+                  </div>
+                </div>
+                <input type="file" id="schedFile" accept=".xlsx,.xlsm,.csv" hidden>
+                <button class="btn ghost small" id="schedClearRows">清空</button>
+              </div>
+            </div>
+            <div class="table-wrap sheet-view" id="schedGridWrap">
+              <table class="data-table" id="schedGroupTable">
+                <thead><tr>
+                  <th>日期</th><th>主播时间</th><th>时长</th><th>主播</th><th class="num">目标GMV(万)</th>
+                </tr></thead>
+                <tbody id="schedGroupRows"></tbody>
+              </table>
+            </div>
+            <div class="sheet-grip" id="schedGridGrip" title="上下拖动调整表格高度"></div>
+            <div class="sheet-meta">
+              <span id="schedGridCount">还没有导入排班</span>
+              <span>每个直播间只显示当天的排班；生成后可在「生成结果」里下载 CSV</span>
+            </div>
+          </div>
+
+          <div class="subhead">
+            <span>分时数据表（可选）</span>
+            <div class="seg" id="schedTemplateMode">
+              <button class="seg-btn active" data-mode="link">飞书链接</button>
+              <button class="seg-btn" data-mode="grid">在线表头</button>
+            </div>
+          </div>
+          <div data-tpl-panel="link">
+            <label class="field-label">
+              <span>分时数据表链接</span>
+              <input class="field" id="schedTemplate" placeholder="留空则用默认 26 列">
+              <em>自动识别表头，按分时数据表的列输出</em>
+            </label>
+          </div>
+          <div data-tpl-panel="grid" hidden>
+            <label class="field-label">
+              <span>分时数据表头</span>
+              <input class="field" id="schedTemplateHead" placeholder="粘贴表头那一行：日期  直播间  主播  主播时间 …">
+              <em id="schedHeadNote">从飞书/Excel 复制表头行贴进来，不用配飞书链接</em>
+            </label>
+          </div>
+
+          <div class="form-grid" style="margin-top:14px">
+            <label class="field-label">
+              <span>只生成某一天</span>
+              <input class="field" id="schedDate" type="date">
+              <em>留空则生成排班表里的全部日期</em>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="btn run compact" id="schedRun"><span>生成排班</span><em>一小时一行</em></button>
+          </div>
+          <div class="job" id="scheduleJob" hidden>
+            <div class="job-head"><span class="dot spinning"></span><strong id="schedState">读取中…</strong></div>
+            <div class="job-log" id="schedLog"></div>
+          </div>
+        </section>
+
+        <section class="panel tab-page" data-tab="today">
+          <div class="panel-head">
+            <div><h2>生成直播间今日表格</h2><p>每日排班表能导入也能给飞书链接；配了飞书就写进分时数据表，没配就导本地 CSV。</p></div>
+            <button class="btn run compact" id="todayRun"><span>生成今日表格</span><em>按排班出表</em></button>
+          </div>
+
+          <div class="subhead" style="margin-top:0">
+            <span>每日排班表</span>
+            <div class="seg" id="todaySourceMode">
+              <button class="seg-btn active" data-mode="grid">在线导入</button>
+              <button class="seg-btn" data-mode="link">飞书链接</button>
+            </div>
+          </div>
+          <div data-today-panel="source-link" hidden>
+            <label class="field-label">
+              <span>排班链接</span>
+              <input class="field" id="todaySource" placeholder="直播间每日排班 · 飞书链接">
+              <em>读「日期 / 主播时间 / 主播 / 目标gmv」</em>
+            </label>
+          </div>
+          <div data-today-panel="source-grid">
+            <div class="sched-tools">
+              <div class="room-switch" id="todayRoomSwitch"></div>
+              <div class="head-tools">
+                <button class="btn ghost small" id="todayPasteBtn">粘贴导入</button>
+                <button class="btn ghost small" id="todayClearRows">清空</button>
+              </div>
+            </div>
+            <div class="table-wrap sheet-view" id="todayGridWrap">
+              <table class="data-table" id="todayGroupTable">
+                <thead><tr>
+                  <th>日期</th><th>主播时间</th><th>时长</th><th>主播</th><th class="num">目标GMV(万)</th>
+                </tr></thead>
+                <tbody id="todayGroupRows"></tbody>
+              </table>
+            </div>
+            <div class="sheet-grip" id="todayGridGrip" title="上下拖动调整表格高度"></div>
+            <div class="sheet-meta">
+              <span id="todayGridCount">还没有导入排班</span>
+              <span>每个直播间只显示当天的排班；选好直播间和日期就能生成</span>
+            </div>
+          </div>
+
+          <div class="subhead">
+            <span>分时数据表</span>
+            <div class="seg" id="todayTemplateMode">
+              <button class="seg-btn active" data-mode="link">飞书链接</button>
+              <button class="seg-btn" data-mode="grid">在线表头</button>
+            </div>
+          </div>
+          <div data-today-panel="template-link">
+            <label class="field-label">
+              <span>分时数据表链接</span>
+              <input class="field" id="todayTemplate" placeholder="示例排版表 · 飞书链接">
+              <em>配了飞书就整张复制分时数据表，公式和格式一起带过来</em>
+            </label>
+          </div>
+          <div data-today-panel="template-grid" hidden>
+            <label class="field-label">
+              <span>分时数据表头</span>
+              <input class="field" id="todayTemplateHead" placeholder="粘贴表头一行：日期  主播  时间  目标gmv …">
+              <em id="todayHeadNote">只导出本地 CSV、不动飞书表；按列名对应填数</em>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label class="field-label">
+              <span>直播间</span>
+              <select class="field" id="todayRoom"></select>
+              <em>按直播间名匹配在线排班里的「直播间」列</em>
+            </label>
+            <label class="field-label">
+              <span>日期</span>
+              <input class="field" id="todayDate" type="date">
+              <em>排班里没有这一天时，按排班最新那天生成</em>
+            </label>
+          </div>
+          <div class="job" id="todayJob" hidden>
+            <div class="job-head"><span class="dot spinning"></span><strong id="todayState">生成中…</strong></div>
+            <div class="job-log" id="todayLog"></div>
+          </div>
+          <div class="job" id="todayResult" hidden>
+            <div class="job-head"><span class="dot"></span><strong id="todayDone">已生成</strong></div>
+            <div class="job-log"><a id="todayLink" target="_blank" rel="noopener"></a></div>
+          </div>
+        </section>
+
+        <section class="panel tab-page" data-tab="result">
+          <div class="panel-head">
+            <div><h2>生成结果</h2><p id="schedResultNote">还没有生成。</p></div>
+            <a class="btn primary small" id="schedDownload" hidden>下载 CSV</a>
+          </div>
+          <div class="table-wrap sheet-view" id="schedResultWrap">
+            <table class="data-table" id="schedTable"><thead></thead><tbody></tbody></table>
+          </div>
+          <div class="sheet-grip" id="schedResultGrip" title="上下拖动调整表格高度"></div>
+          <div class="sheet-meta"><span id="schedResultCount"></span><span>拖动下面把手可调高矮</span></div>
+        </section>
+      </section>
+
+      <!-- ============ 飞书报表 ============ -->
+      <section class="page" data-page="feishu">
+        <div class="watch-banner" id="frBanner">
+          <div class="watch-state">
+            <span class="dot" id="frDot"></span>
+            <div>
+              <strong id="frTitle">飞书报表未启动</strong>
+              <p id="frSub">需要先启动「直播值守」。启动报表后，每轮把复制文本发到对应群；整点再发千川/罗盘/素材大屏和原飞书表截图。</p>
+            </div>
+          </div>
+          <div class="watch-actions">
+            <button class="btn ghost" id="frLogin">飞书扫码登录</button>
+            <button class="btn ghost" id="frTest">发送测试</button>
+            <button class="btn primary" id="frStart">启动报表</button>
+            <button class="btn danger" id="frStop" disabled>停止</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="col-stack">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>发到哪个群</h2>
+                  <p>默认按群名自动识别，唯一对上才发；这里手动选一下可以覆盖自动结果。</p>
+                </div>
+                <div class="head-tools">
+                  <button class="btn ghost small" id="frChatsRefresh">刷新群列表</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="frRooms">
+                  <thead><tr>
+                    <th>直播间</th><th>飞书群</th>
+                  </tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div><h2>发什么</h2><p>关掉某项就只发另一项；不会重复发同一轮。</p></div>
+              </div>
+              <label class="switch-row">
+                <input type="checkbox" id="frText15" checked>
+                <span class="switch"></span>
+                <span>每一轮都发「复制文本」（15 分钟节奏）</span>
+              </label>
+              <label class="switch-row">
+                <input type="checkbox" id="frHourly" checked>
+                <span class="switch"></span>
+                <span>整点加发大屏（千川+罗盘+素材）和原飞书表截图</span>
+              </label>
+              <label class="switch-row">
+                <input type="checkbox" id="frFlowShot" checked>
+                <span class="switch"></span>
+                <span>每轮加发「5分钟流速截图」</span>
+              </label>
+            </section>
+          </div>
+
+          <section class="panel console-panel">
+            <div class="panel-head">
+              <div><h2>报表日志</h2><p>只跟直播值守的轮次；飞书原表截图要用浏览器登录态。</p></div>
+            </div>
+            <pre class="console" id="frLog">还没有日志。先启动直播值守，再点「启动报表」。</pre>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============ 达人数据 ============ -->
+      <section class="page" data-page="talent">
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>按达人筛素材</h2><p>走千川官方接口，按素材标题里的达人名字汇总。</p></div>
+          </div>
+          <div class="form-grid talent-form">
+            <label class="field-label wide">
+              <span>达人名字</span>
+              <textarea class="field" id="talentNames" rows="3" placeholder="一行一个，或逗号分隔；最多 200 个"></textarea>
+            </label>
+            <label class="field-label">
+              <span>开始日期</span><input class="field" id="talentStart" type="date">
+            </label>
+            <label class="field-label">
+              <span>结束日期</span><input class="field" id="talentEnd" type="date">
+            </label>
+          </div>
+          <div class="subhead"><span>投放账户</span><div class="head-tools">
+            <button class="btn ghost small" id="talentAll">全选</button>
+            <button class="btn ghost small" id="talentNone">清空</button>
+          </div></div>
+          <div class="account-grid" id="talentAccounts"></div>
+          <div class="form-actions">
+            <button class="btn run compact" id="talentRun"><span>拉取达人数据</span><em>约 2~4 分钟</em></button>
+          </div>
+          <div class="job" id="talentJob" hidden>
+            <div class="job-head"><span class="dot spinning"></span><strong id="talentState">拉取中…</strong></div>
+            <div class="job-log" id="talentLog"></div>
+          </div>
+        </section>
+        <section class="panel" id="talentResult" hidden>
+          <div class="panel-head"><div><h2>汇总结果</h2><p id="talentNote"></p></div></div>
+          <div class="result-grid" id="talentGrid"></div>
+        </section>
+      </section>
+
+      <!-- ============ 设置 ============ -->
+      <section class="page" data-page="settings">
+        <div class="tabs" id="settingTabs">
+          <button class="tab active" data-tab="rooms">直播间管理</button>
+          <button class="tab" data-tab="api">飞书与接口</button>
+          <button class="tab" data-tab="maint">维护</button>
+        </div>
+
+        <section class="panel tab-page active" data-tab="rooms">
+          <div class="panel-head">
+            <div><h2>直播间</h2><p>每间的投放账户 ID、店铺和罗盘登录态都在这里维护。</p></div>
+            <div class="head-tools">
+              <button class="btn ghost small" id="syncRooms">自动同步（罗盘 + 方舟）</button>
+              <button class="btn primary small" onclick="openRoomModal()">录入直播间</button>
+            </div>
+          </div>
+          <div class="job" id="syncJob" hidden>
+            <div class="job-head"><span class="dot spinning"></span><strong id="syncState">同步中…</strong></div>
+            <div class="job-log" id="syncLog"></div>
+          </div>
+          <div class="room-table" id="settingsRooms"></div>
+
+          <div class="subhead" style="margin-top:22px">
+            <span>采集组</span>
+            <button class="btn primary small" id="newGroup">新建采集组</button>
+          </div>
+          <div class="room-table" id="settingsGroups"></div>
+        </section>
+
+        <section class="panel tab-page" data-tab="api">
+          <div class="panel-head"><div><h2>飞书与千川</h2><p>所有直播间共用一条飞书链接，程序自己认工作表。</p></div></div>
+          <label class="field-label">
+            <span>共用飞书链接</span>
+            <input class="field" id="feishuUrl" placeholder="https://xxx.feishu.cn/wiki/...">
+            <em>排班生成、值守回填都读这一条；每个直播间自动匹配工作表</em>
+          </label>
+          <div class="form-grid">
+            <label class="field-label"><span>飞书 App ID</span><input class="field" id="feishuAppId"></label>
+            <label class="field-label"><span>飞书 App Secret</span><input class="field" id="feishuSecret" type="password"></label>
+          </div>
+          <label class="field-label">
+            <span>千川钥匙（Access-Token）</span>
+            <input class="field" id="qcToken" type="password">
+            <em>只存本机，不写日志</em>
+          </label>
+          <div class="form-actions"><button class="btn primary" id="saveSettings">保存设置</button></div>
+        </section>
+
+        <section class="panel tab-page" data-tab="maint">
+          <div class="panel-head"><div><h2>维护</h2><p>出问题先看这里；旧版窗口采集已经从网页里移除。</p></div></div>
+          <div class="maint-grid">
+            <div class="maint-card">
+              <h3>数据位置</h3>
+              <p id="maintPaths">加载中…</p>
+            </div>
+            <div class="maint-card">
+              <h3>关闭程序</h3>
+              <p>exe 没有控制台窗口，要停掉服务、彻底退出程序就点这里。</p>
+              <button class="btn ghost small" onclick="shutdownApp()">关闭本地服务</button>
+            </div>
+            <div class="maint-card">
+              <h3>重启服务</h3>
+              <p>改完配置后如果页面没刷新，关掉再重新双击一次程序就好。</p>
+            </div>
+            <div class="maint-card">
+              <h3>清除登录数据</h3>
+              <p>打包发给别人之前点这里：删掉方舟 / 罗盘的浏览器登录态、账号缓存、直播间配置，以及千川 Token、飞书密钥。删完要重新登录、重新配置，值守会先停掉。</p>
+              <button class="btn ghost small" id="loginClear">一键清除登录数据</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- 直播间编辑弹窗 -->
+<div class="modal" id="roomModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><span class="eyebrow">ROOM</span><h2 id="roomModalTitle">录入直播间</h2></div>
+      <button class="icon-btn" onclick="closeRoomModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <label class="field-label"><span>直播间名称</span><input class="field" id="roomName"></label>
+      <label class="field-label"><span>店铺</span><select class="field" id="roomStore"></select></label>
+      <label class="field-label">
+        <span>投放账户（方舟全部账户）</span>
+        <select class="field" id="roomAccountPick"></select>
+      </label>
+      <label class="field-label"><span>投放账户 ID</span><input class="field" id="roomAavid" placeholder="纯数字"></label>
+      <label class="field-label"><span>方舟关键字</span><input class="field" id="roomKeyword" placeholder="账户名关键字"></label>
+      <label class="field-label"><span>千川大屏链接（可留空）</span><input class="field" id="roomQcUrl"></label>
+      <label class="field-label"><span>罗盘链接（可留空）</span><input class="field" id="roomCompassUrl"></label>
+      <label class="field-label"><span>罗盘直播间名</span><input class="field" id="roomCompassName"></label>
+      <label class="field-label"><span>飞书工作表名</span><input class="field" id="roomSheetAccount" placeholder="留空按直播间名匹配"></label>
+    </div>
+    <div class="modal-log" id="roomModalLog">先在「投放账户」里挑一个 → 保存；列表里没有再去方舟搜</div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="roomSearch">搜索账户</button>
+      <button class="btn ghost" id="roomProbe">获取大屏链接</button>
+      <button class="btn danger" id="roomDelete" hidden>删除</button>
+      <span class="grow"></span>
+      <button class="btn ghost" onclick="closeRoomModal()">取消</button>
+      <button class="btn primary" id="roomSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 采集组编辑弹窗 -->
+<div class="modal" id="groupModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><span class="eyebrow">GROUP</span><h2 id="groupModalTitle">新建采集组</h2></div>
+      <button class="icon-btn" onclick="closeGroupModal()">✕</button>
+    </div>
+    <label class="field-label">
+      <span>采集组名称</span>
+      <input class="field" id="groupName" placeholder="例如：护肤-3间">
+    </label>
+    <div class="subhead">
+      <span>勾选组里的直播间</span>
+      <span id="groupCount" style="color:#e4572e"></span>
+    </div>
+    <div class="account-grid" id="groupRooms"></div>
+    <div class="modal-actions">
+      <button class="btn danger" id="groupDelete" hidden>删除</button>
+      <span class="grow"></span>
+      <button class="btn ghost" onclick="closeGroupModal()">取消</button>
+      <button class="btn primary" id="groupSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt=""></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
